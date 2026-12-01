@@ -12,19 +12,16 @@ from PIL import Image, ImageTk
 import pygame
 pygame.mixer.init()
 
-
-
 """
 this i want to fix- will do these later on, not pressing issues
 1. loading page-  want to make the labels in here a bit bigger so no1 strains to see
-    -WANT TO CHANGE THE tips so that they rotate regardless of how long the loading takes
-    -might need to get rid of the .sleep and instead use a .after or something like i did in fight screen
 3. create a logout button  - gonna make a def and in the def gonna be ifs because each screen think i will want to place it in a diferent place - ACTUALLY will do it like make a def that activates if press esc and it can go to like a menu for settings, logout and whatnot and if press logout it will exit everything. will make another minipopup asking to confirm if actually logging out. - dont need to make a new window for this, can really just be label popups
     add a setting if turn off music can keep music off
+    think might make an if in loading to make it say saving and logging out instead of loading
+    and then at the of loading put a if for if logging out and then it will exit the program
 4. make the game be able to save a game instance associated with a login/pass - would probably make an automatic save in loading page or whatever button you click before switching pages using a def called saving and then another save upon logging out
     want to somehow encrypt my code so that people cant see it
     later on if decide to save information can just save the information from the variables and also include a portion where it updates the database in loading page - when i login can make an if and will take the stats saved in the database and make the variables = to that
-5. make login page activate with enter instead of just click
 6. need to include more tips- also want to edit it abit because i think i have extra codes , could just try appending based on class - 
     - you will lose 1 hp every turn due to radiation, so make sure to finish the fight quickly
     - every turn you will gain 1 mp
@@ -54,17 +51,6 @@ this i want to fix- will do these later on, not pressing issues
             2. need to include hp gains for player spell  
             3. include mp gain when casts mb drain  
         
-            2.Animations - 
-                think will make another def called spell animations so that animations can be called with whatever character
-                when come back to do animations for spells make a variable called mpchange for the label) and add it at the start of spell activationa nd it will change depending on the spell - and maybe have to make another variable for spells that take all mp, perhaps called currentmp or expectedmploss
-                will create like same makeshift animation - when click spell a label will be and it shows dmg/heals/barriers then disappears after 3 seconds - would like it to fade out but no clue yet  -would be an if to decide who gets the label then  would be a probably have to make a def that calls ever 1 second for 3 seconds and make a variable that adds 1 each time until reach 3 then when 3 resets
-                will have it make a temporary label that shows the spell animations in between the two characters and a time sleep 0.1 and have it move across the label -might use ai for this part as a lot of work - think might just go ahead and use giphs
-                #if a spell grants bonuses or debuffs will have the effect go after the animations and put a after or something.
-                might make something like an aura around the character that changes depending on what spell they make - could also make it where the character moves a little, would like to make it move differently when casting a spell but think thats a tall order - might just make it where it changes the image temporarily to an attacking stance then changes it back once the animation is complete
-                if animationcompletion = false - animation() runs after whatever time it takes for the animation to finish and then make the completion true
-                    make anothe if on monster turn, if monster turn is activated and animationcompletion == false then wait until all animations are complete
-                        might need to make a variable that counts the animation times and everytime a spell is activated the number for that goes up and it is reduced during the .after the animation calls for
-        
             3. Button deactivation - make this 5
                 make a def - its going to be like a check - will check if character/monster turn through the created variables (will place the def at start of character/monster turn, and after spell kill check) it will check if how much mp you have and deactivate buttons accordingly
                     - if character turn will make a try to reactivate all buttons(could also just use turn variable if turn >= 2 reactivate) then deactivate buttons you dont have enough mp for
@@ -73,11 +59,8 @@ this i want to fix- will do these later on, not pressing issues
             4.  can also include like a inside of this spell count because i want to limit the number of use for each spell - each spell will have their own count so will see - afterwards would need to start including the spell counts in the spell descriptions 
                 need to make it where when turn ends it deactivates all buttons, also in the if not turn 1, can also reactivate all buttons - after that can make another if cooldown != 0 deactivates again  
 
-            5. cooldowns #make this 6
+            5. cooldowns 
                 i didnt add cooldowns yet but will do it soon - might need to add new variable called cooldown for spell functions, if cooldown != 0 then will automatically deactivate the button at the start of the def- might make a small label that pops up for buttons with cooldowns, will just display "0/1/2"
-
-            6. Monster make this 3
-                #after that going to go ahead and do animations, character stuff will be copying and pasting from ehre and will be much more work
 """                     
 #--------------------------------------------Global----------------------
 password = "password"
@@ -432,11 +415,7 @@ window.geometry ("1408x768")
 window.configure(bg="black")
 window.resizable(False, False)
 
-#for playing sound
-screenName = "Login Screen"
-sound()
-
- #change window background
+#change window background
 bg_image = tk.PhotoImage(file="Images/loginscreenbg.png")
 bg_label = tk.Label(window, image=bg_image)
 bg_label.place(x=0, y=0, relwidth=1, relheight=1) # relwidth/height=1 stretches it 100%
@@ -450,48 +429,55 @@ title = tk.Label(
     font=("Courier", 30, "bold"))
 title.place(relx=0.475, rely=0.4, anchor="center")
 
-#Username label and text input
-username_lab = tk.Label(window, text="Username: ", font = ("Ariel", 14), fg="black", bg="white") #window i what adding the label to
-username_lab.place(relx=0.4, rely=0.7, anchor="center")
+def loginscreen():
+    global screenName
+    #for playing sound
+    screenName = "Login Screen"
+    sound()
 
-username_entry = tk.Entry(window, font = ("Ariel", 14), bd=2)
-username_entry.place(relx=0.52, rely=0.7, anchor="center")
+    #Username label and text input
+    username_lab = tk.Label(window, text="Username: ", font = ("Ariel", 14), fg="black", bg="white") #window i what adding the label to
+    username_lab.place(relx=0.4, rely=0.7, anchor="center")
 
-#Password label and text input
-password_lab = tk.Label(window, text="Password: ", font = ("Ariel", 14), fg="black", bg="white") #window i what adding the label to
-password_lab.place(relx=0.4, rely=0.75, anchor="center")
+    username_entry = tk.Entry(window, font = ("Ariel", 14), bd=2)
+    username_entry.place(relx=0.52, rely=0.7, anchor="center")
 
-password_entry = tk.Entry(window, font = ("Ariel", 14), bd=2)
-password_entry.place(relx=0.52, rely=0.75, anchor="center")
+    #Password label and text input
+    password_lab = tk.Label(window, text="Password: ", font = ("Ariel", 14), fg="black", bg="white") #window i what adding the label to
+    password_lab.place(relx=0.4, rely=0.75, anchor="center")
 
-#login Button Function
-def login():
-    global password
-    global username
-    global logginerrortxt
-    global entered_user
-    global entered_pass
+    password_entry = tk.Entry(window, font = ("Ariel", 14), bd=2)
+    password_entry.place(relx=0.52, rely=0.75, anchor="center")
 
-        #is to see if password entered is right
-    entered_user = username_entry.get()
-    entered_pass = password_entry.get()
+    #login Button Function
+    def login():
+        global password
+        global username
+        global logginerrortxt
+
+            #is to see if password entered is right
+        entered_user = username_entry.get()
+        entered_pass = password_entry.get()
 
 
-    if entered_user == username and entered_pass == password:
-        #login procedure - do a try for loading page incase connecting fails then do another try for loading the main game, the loading page is because it might take time to load everything
-        loadingpage()
+        if entered_user == username and entered_pass == password:
+            #login procedure - do a try for loading page incase connecting fails then do another try for loading the main game, the loading page is because it might take time to load everything
+            loadingpage()
 
-    else: 
-        username_entry.delete(0, tk.END) #clears entry box
-        password_entry.delete(0, tk.END) #clears entry box
+        else: 
+            username_entry.delete(0, tk.END) #clears entry box
+            password_entry.delete(0, tk.END) #clears entry box
 
-        wronginfo_lab = tk.Label(window, text="Wrong password or username.", font = ("Ariel", 13, "bold"), fg="red", bg="grey") 
-        wronginfo_lab.place(relx=0.52, rely=0.63, anchor="center")
+            wronginfo_lab = tk.Label(window, text="Wrong password or username.", font = ("Ariel", 13, "bold"), fg="red", bg="grey") 
+            wronginfo_lab.place(relx=0.52, rely=0.63, anchor="center")
 
-#Login Button
-login_but = tk.Button(window, text="Login", bg="#00A8FF", font=("Ariel", 16, "bold"), bd=2, width=10, height=2)
-login_but.place(relx=0.5, rely=0.86, anchor="center")
-login_but.config(command=login)
+    #Login Button
+    login_but = tk.Button(window, text="Login", bg="#00A8FF", font=("Ariel", 16, "bold"), bd=2, width=10, height=2)
+    login_but.place(relx=0.5, rely=0.86, anchor="center")
+    login_but.config(command=login)
+    window.bind('<Return>', lambda event: login())
+
+loginscreen()
 
 #handle loading new pages and in the future will handle after battle calculations
 def loadingpage():
@@ -1346,7 +1332,7 @@ def mainscreen():
 
         fightlog_box.after(4102, gameIntroduction, fightlog_box, gameIntroductionMessages)         
 
-        window.after(20502, messagebox.showwarning,
+        window.after(22502, messagebox.showwarning,
                     "WARNING! WARNING! WARNING!",
                     "A monster is approaching! Prepare yourself for battle!")
 
